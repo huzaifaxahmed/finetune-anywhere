@@ -1,33 +1,47 @@
-# Submission form, not a published entry. Complete it in your own entry folder.
-#
-# You only need to do one of: fine-tune, quantize, or run a Qwen model locally.
-# Did not fine-tune? Set training_tool, training_platform and method to none,
-# and leave model_link, quantization and before_after empty if they do not apply.
-# Fine-tuned? model_link and a real before_after are required.
-project_name: ''
-slug: ''
-event: ''
+project_name: 'Qwen 3.5 (4B) ASD-STE100 Maintenance Assistant'
+slug: 'zero-ambiguity'
+event: 'qwen-local-hackathon-2026'
 members:
-- name: ''
-  github: ''
-one_liner: ''
-base_model: ''
-training_tool: none
-training_platform: none
-method: none
+- name: 'Huzaifa Ahmed'
+  github: 'https://github.com/huzaifaxahmed'
+- name: 'Abdullah Subhan'
+  github: 'https://github.com/Abdullah-Subhan'
+one_liner: 'Offline aerospace and industrial maintenance assistant fine-tuned on Qwen 3.5 4B to enforce ASD-STE100 Issue 9 Simplified Technical English.'
+base_model: 'unsloth/Qwen3.5-4B'
+training_tool: 'Unsloth'
+training_platform: 'Google Colab'
+method: 'qlora'
 dataset:
-  description: ''
-  size: 0
-  link: ''
-model_link: ''
-quantization: ''
-runtime: ''
-hardware_tested: ''
-# Hackathon entries: link your public LinkedIn or X demo post that tags
-# M Junaid and Qwen Pakistan and uses #QwenLocalHackathon.
+  description: 'Synthetic ASD-STE100 Issue 9 technical Q&A dataset spanning 8 engineering domains and 4 question types (Procedures, Troubleshooting, Explanations, Safety Controls), programmatically validated against banned vocabulary, contractions, and 20/25-word sentence limits.'
+  size: '~800'
+  link: 'https://github.com/huzaifaxahmed/qwen3.5-4b-ste100'
+model_link: 'https://huggingface.co/huzaifaxahmed/qwen3.5-4b-ste100-gguf'
+quantization: 'Q4_K_M'
+runtime: 'Ollama'
+hardware_tested: 'Apple MacBook Air M4 (16 GB RAM)'
 demo_video: ''
-repo_link: ''
-before_after:
-  prompt: ''
-  base_output: ''
-  finetuned_output: ''
+repo_link: 'https://github.com/huzaifaxahmed/qwen3.5-4b-ste100'
+import json, yaml
+
+with open(f"{DRIVE_DIR}/eval_comparison_results.json", "r", encoding="utf-8") as f:
+    results = json.load(f)
+
+# Pick the best contrast example (base failed STE100, fine-tuned passed STE100)
+best = next(
+    (r for r in results if not r["base_passed"] and r["finetuned_passed"]),
+    results[0]
+)
+
+base_pct = sum(r["base_passed"] for r in results) / len(results) * 100
+ft_pct = sum(r["finetuned_passed"] for r in results) / len(results) * 100
+
+print(f"Base Pass Rate:       {base_pct:.1f}%")
+print(f"Fine-Tuned Pass Rate: {ft_pct:.1f}%\n")
+print("--- COPY THIS INTO model.yaml ---")
+print(yaml.safe_dump({
+    "before_after": {
+        "prompt": best["prompt"],
+        "base_output": best["base_response"],
+        "finetuned_output": best["finetuned_response"],
+    }
+}, sort_keys=False, allow_unicode=True))>
