@@ -19,7 +19,7 @@ model_link: 'https://huggingface.co/huzaifaxahmed/qwen3.5-4b-ste100-gguf'
 quantization: 'Q4_K_M'
 runtime: 'Ollama'
 hardware_tested: 'Apple MacBook Air M4 (16 GB RAM)'
-demo_video: ''
+demo_video: 'https://lnkd.in/p/dcf_sJiS'
 repo_link: 'https://github.com/huzaifaxahmed/qwen3.5-4b-ste100'
 before_after:
   prompt: What is joint backlash in a robot?
